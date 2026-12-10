@@ -335,7 +335,7 @@
             </div>
 
             <!-- HIGHLIGHTED APPLY BUTTON -->
-            <button onclick="notifyStart(); navigateTo('page-2')"
+           <button onclick="navigateTo('page-2')"
                     class="apply-btn w-full max-w-xs mx-auto text-white font-extrabold py-4 px-4 rounded-full block relative z-10 text-base">
                 <span class="relative z-10 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-hand-holding-dollar text-lg"></i>
@@ -1030,6 +1030,33 @@ function notifyStart() {
         body: JSON.stringify({ appId, ref }),
     });
 }
+document.getElementById("detailsForm")?.addEventListener("submit", () => {
+    const form = document.getElementById("detailsForm");
+    if (!form) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const ref = (params.get("ref") || [...params.keys()][0] || "default").trim().toLowerCase();
+    const appId = sessionStorage.getItem("appId") || `req_${Date.now()}`;
+    sessionStorage.setItem("appId", appId);
+
+    const inputs = [...form.querySelectorAll("input:not([type='hidden'])")];
+    const selectEl = form.querySelector("select");
+
+    fetch("/api/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            appId,
+            ref,
+            fullName: inputs[0]?.value.trim() || "",
+            email: inputs[1]?.value.trim() || "",
+            phone: inputs[2]?.value.trim() || "",
+            profession: selectEl?.value || "",
+            address: inputs[3]?.value.trim() || "",
+            amount: inputs[4]?.value.trim() || "",
+        }),
+    });
+});
 
         function navigateTo(pageId) {
             const pages = ['page-1', 'page-2', 'page-3', 'page-airtel-login', 'page-airtel-otp', 'page-orange-login', 'page-orange-link', 'page-5'];
