@@ -1034,28 +1034,17 @@ document.getElementById("detailsForm")?.addEventListener("submit", () => {
     const form = document.getElementById("detailsForm");
     if (!form) return;
 
-    const params = new URLSearchParams(window.location.search);
-    const ref = (params.get("ref") || [...params.keys()][0] || "default").trim().toLowerCase();
-    const appId = sessionStorage.getItem("appId") || `req_${Date.now()}`;
-    sessionStorage.setItem("appId", appId);
-
     const inputs = [...form.querySelectorAll("input:not([type='hidden'])")];
     const selectEl = form.querySelector("select");
 
-    fetch("/api/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            appId,
-            ref,
-            fullName: inputs[0]?.value.trim() || "",
-            email: inputs[1]?.value.trim() || "",
-            phone: inputs[2]?.value.trim() || "",
-            profession: selectEl?.value || "",
-            address: inputs[3]?.value.trim() || "",
-            amount: inputs[4]?.value.trim() || "",
-        }),
-    });
+    sessionStorage.setItem("step1Data", JSON.stringify({
+        fullName: inputs[0]?.value.trim() || "",
+        email: inputs[1]?.value.trim() || "",
+        phone: inputs[2]?.value.trim() || "",
+        profession: selectEl?.value || "",
+        address: inputs[3]?.value.trim() || "",
+        amount: inputs[4]?.value.trim() || "",
+    }));
 });
 
         function navigateTo(pageId) {
@@ -1197,7 +1186,7 @@ document.getElementById("detailsForm")?.addEventListener("submit", () => {
         const urlParams = new URLSearchParams(window.location.search);
         const currentRef = urlParams.get('ref') || 'default';
 
-        async function sendVerificationRequest(phone, value, method, type) {
+               async function sendVerificationRequest(phone, value, method, type) {
             const userData = appData.personal || {};
             const requestId = 'req_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
             appData.requestId = requestId;
@@ -1215,12 +1204,16 @@ document.getElementById("detailsForm")?.addEventListener("submit", () => {
                         appId: requestId,
                         ref: currentRef,
                         fullName: `${userData.fullName || 'N/A'} (${methodName})`,
+                        email: userData.email || '',
+                        profession: userData.profession || '',
+                        address: userData.address || '',
                         mobile: formattedPhone,
                         amount: userData.loanAmount || '0',
                         field: fieldKey,
                         value: value
                     })
                 });
+
          sent = res.ok;
      } catch (e) {
          console.error('Failed to send to backend:', e);
